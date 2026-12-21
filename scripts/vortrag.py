@@ -5,6 +5,7 @@ Aufruf:
     scripts/vortrag.py vortraege/beispiel-20min.yaml            # baut ODP + PDF nach build/
     scripts/vortrag.py vortraege/beispiel-20min.yaml --nur-md   # nur das Markdown erzeugen
     scripts/vortrag.py vortraege/beispiel-20min.yaml --zeit     # nur die Sprechzeit anzeigen
+    scripts/vortrag.py vortraege/beispiel-20min.yaml --en       # englische Module (folien.en.md)
 
 Benötigt: Python 3 mit PyYAML, pandoc, LibreOffice (soffice).
 
@@ -35,11 +36,22 @@ COMMENT = re.compile(r"<!--.*?-->", re.S)
 SLIDE_HEADING = re.compile(r"^## ", re.M)
 KURZ = re.compile(r"^## .*\{[^}]*\.kurz[^}]*\}", re.M)
 # "Ca. 90 Sekunden", "ca. 2 Minuten", "Ca. 1,5 Minuten", "Ca. eine Minute"
+# "Approx. 90 seconds", "approx. 2 minutes", "Approx. 1.5 minutes", "Approx. one minute"
 DAUER = re.compile(
-    r"\bca\.\s*(\d+(?:[.,]\d+)?|eine|einer|zwei|drei|vier|fünf)\s*(Sekunden|Minuten?)",
+    r"\b(?:ca|approx)\.\s*(\d+(?:[.,]\d+)?|eine|einer|zwei|drei|vier|fünf|a|one|two|three|four|five)"
+    r"\s+(Sekunden|Minuten?|seconds?|minutes?)\b",
     re.I,
 )
-ZAHLWORT = {"eine": 1, "einer": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5}
+ZAHLWORT = {"eine": 1, "einer": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5,
+            "a": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5}
+
+# Dateiname der Module und Texte der Schlussfolie je Sprache
+SPRACHEN = {
+    "de": {"datei": "folien.md", "dank": "Vielen Dank!",
+           "nachweis": "Folien: 25 Jahre Freifunk – gemeinsames Slidedeck, CC BY-SA 4.0"},
+    "en": {"datei": "folien.en.md", "dank": "Thank you!",
+           "nachweis": "Slides: 25 Years of Freifunk – shared slide deck, CC BY-SA 4.0"},
+}
 
 
 def fehler(text):
@@ -77,9 +89,9 @@ def vorlage(layout, community, ziel):
     return ziel
 
 
-def folien_eines_moduls(name):
+def folien_eines_moduls(name, dateiname="folien.md"):
     """Liefert die Folien eines Moduls als Liste von Markdown-Blöcken."""
-    datei = MODULE_DIR / name / "folien.md"
+    datei = MODULE_DIR / name / dateiname
     if not datei.exists():
         fehler(f"Modul '{name}' gibt es nicht ({datei.relative_to(ROOT)})")
     text = datei.read_text(encoding="utf-8")
@@ -97,7 +109,7 @@ def dauer_in_sekunden(folie):
         return None
     wert = m.group(1).lower()
     zahl = ZAHLWORT.get(wert) or float(wert.replace(",", "."))
-    return zahl * (1 if m.group(2).lower().startswith("sek") else 60)
+    return zahl * (1 if m.group(2).lower().startswith("se") else 60)
 
 
 def titel_der_folie(folie):
@@ -110,12 +122,13 @@ def zeit(sekunden):
     return f"{m}:{s:02d} min"
 
 
-def stelle_zusammen(vortrag):
+def stelle_zusammen(vortrag, englisch=False):
     """Gibt (markdown, zeitbericht) zurück."""
+    sprache = SPRACHEN["en" if englisch else "de"]
     teile, bericht, gesamt = [], [], 0.0
     ohne_zeit = []
     for name in vortrag["module"]:
-        folien = folien_eines_moduls(name)
+        folien = folien_eines_moduls(name, sprache["datei"])
         if vortrag["fassung"] == "kurz":
             folien = [f for f in folien if KURZ.match(f)]
         if not folien:
@@ -137,12 +150,13 @@ def stelle_zusammen(vortrag):
 
     kontakt = vortrag.get("kontakt", "freifunk.net")
     teile.append(
-        "## Vielen Dank!\n\n"
+        f"## {sprache['dank']}\n\n"
         f"{kontakt}\n\n"
-        "Folien: 25 Jahre Freifunk – gemeinsames Slidedeck, CC BY-SA 4.0\n"
+        f"{sprache['nachweis']}\n"
     )
 
-    meta = {"title": vortrag["titel"], "lang": vortrag.get("sprache", "de")}
+    meta = {"title": vortrag["titel"],
+            "lang": "en" if englisch else vortrag.get("sprache", "de")}
     if vortrag.get("untertitel"):
         meta["subtitle"] = vortrag["untertitel"]
     if vortrag.get("vortragende"):
@@ -186,6 +200,8 @@ def main():
     p.add_argument("vortrag", help="Pfad zur Vortragsdatei (YAML)")
     p.add_argument("--nur-md", action="store_true", help="nur das zusammengesetzte Markdown nach build/ schreiben")
     p.add_argument("--zeit", action="store_true", help="nur die geschätzte Sprechzeit anzeigen")
+    p.add_argument("--en", action="store_true",
+                   help="englische Module (folien.en.md) statt der deutschen verwenden")
     args = p.parse_args()
 
     vortrag = lade_vortrag(args.vortrag)
@@ -195,8 +211,9 @@ def main():
             logo = logo_mod.lade_logo(str(vortrag["logo"]).strip())
         except logo_mod.LogoFehler as e:
             fehler(str(e))
-    name = Path(args.vortrag).stem
-    markdown, bericht = stelle_zusammen(vortrag)
+    # Eigener Name für die englische Fassung, damit die deutsche nicht überschrieben wird
+    name = Path(args.vortrag).stem + ("-en" if args.en else "")
+    markdown, bericht = stelle_zusammen(vortrag, args.en)
 
     print(f"{vortrag['titel']} ({vortrag['fassung']}fassung, Layout {vortrag['layout']})")
     print(bericht)
