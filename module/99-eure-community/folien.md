@@ -30,22 +30,6 @@ Ein oder zwei konkrete Orte nennen, an denen Freifunk einen Unterschied macht. B
 Optional: Karte aus der lokalen Freifunk-Karte oder eine eigene, datenschutzgerechte Übersicht verwenden.
 :::
 
-## Das haben wir gemeinsam aufgebaut
-
-<big>[ZAHL] Knoten</big>
-
-- [ZAHL] aktive Standorte / versorgte Einrichtungen
-- [ZAHL] beteiligte Menschen (nur falls belastbar)
-- [ZEITRAUM] gemeinsamer Betrieb
-
-::: notes
-Ca. 45 Sekunden.
-
-Zahlen unbedingt mit Stichtag und Quelle versehen, zum Beispiel: „Stand: [TT.MM.JJJJ], Quelle: [Statistik/API/Monitoring-URL]“.
-
-„Knoten“ erklären: Gemeint sind aktive Freifunk-Router, nicht einzelne Nutzerinnen und Nutzer. Keine Nutzerzahlen schätzen. Wenn keine verlässlichen Zahlen vorliegen, diese Folie durch eine konkrete Geschichte ersetzen.
-:::
-
 ## Freifunk ist hier ganz konkret
 
 **[ORT / EINRICHTUNG]**
@@ -96,14 +80,3 @@ Kontaktwege vor dem Vortrag testen. Wenn möglich einen QR-Code zur Kontaktseite
 Zum Abschluss eine konkrete nächste Gelegenheit nennen: nächstes Treffen, Workshop oder eine Person, die Interessierte ansprechen können.
 :::
 
-## Das Netz ist so stark wie die Menschen, die es tragen
-
-**[KURZER LOKALER LEITSATZ / EINLADUNG]**
-
-[Webadresse] · [Kontakt]
-
-::: notes
-Ca. 20 Sekunden.
-
-Als Schlussfolie stehen lassen. Einen lokalen Satz einsetzen, der zur Community passt. Nicht noch einmal alle Zahlen wiederholen – die Einladung und der Kontakt sollen im Gedächtnis bleiben.
-:::
